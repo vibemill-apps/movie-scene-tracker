@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SceneShare – scene-by-scene watchlist</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: #0d1117;
+            color: #c9d1d9;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #30363d;
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+        }
+        h1 { font-size: 1.5rem; color: #58a6ff; }
+        nav a { color: #58a6ff; text-decoration: none; margin-left: 12px; }
+        nav a:hover { text-decoration: underline; }
+        .flash {
+            background: #1f2a36;
+            border-left: 4px solid #58a6ff;
+            padding: 8px 12px;
+            margin-bottom: 16px;
+        }
+        .flash.success { border-color: #3fb950; }
+        .flash.danger { border-color: #f85149; }
+        .flash.warning { border-color: #d29922; }
+        .post-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .post-card h3 { color: #f0f6fc; margin-bottom: 4px; }
+        .post-meta { font-size: 0.85rem; color: #8b949e; margin-bottom: 8px; }
+        .movie-title { color: #58a6ff; font-weight: bold; }
+        .scene-info { color: #d2a8ff; font-style: italic; }
+        .post-actions { margin-top: 12px; display: flex; gap: 16px; font-size: 0.9rem; color: #8b949e; }
+        .post-actions a { color: #58a6ff; text-decoration: none; }
+        .post-actions a:hover { text-decoration: underline; }
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #238636;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn:hover { background: #2ea043; }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+        }
+        .btn-outline:hover { background: #30363d; }
+        .new-post-link { margin-bottom: 24px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎬 SceneShare</h1>
+        <nav>
+            {% if session.user_id %}
+                <span>{{ session.display_name }}</span>
+                <a href="{{ url_for('new_post') }}">+ New Scene</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('signup') }}">Sign Up</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="new-post-link">
+        {% if session.user_id %}
+            <a href="{{ url_for('new_post') }}" class="btn">+ Log a Scene</a>
+        {% else %}
+            <p><a href="{{ url_for('login') }}">Log in</a> to post your own scene.</p>
+        {% endif %}
+    </div>
+
+    {% for post in posts %}
+    <div class="post-card">
+        <h3><a href="{{ url_for('post_detail', post_id=post.id) }}" style="color:inherit; text-decoration:none;">{{ post.content[:80] }}{% if post.content|length > 80 %}…{% endif %}</a></h3>
+        <div class="post-meta">
+            <span class="movie-title">{{ post.movie_title }}</span>
+            {% if post.scene_timestamp %} · ⏱ {{ post.scene_timestamp }}{% endif %}
+            · by <strong>{{ post.display_name }}</strong>
+            · {{ post.created_at[:10] }}
+        </div>
+        {% if post.scene_description %}
+            <div class="scene-info">🎯 {{ post.scene_description }}</div>
+        {% endif %}
+        <div class="post-actions">
+            <span>🔥 {{ post.reaction_count }}</span>
+            <span>💬 <a href="{{ url_for('post_detail', post_id=post.id) }}">{{ post.comment_count }} comments</a></span>
+        </div>
+    </div>
+    {% else %}
+        <p>No scenes shared yet. Be the first!</p>
+    {% endfor %}
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Scene – SceneShare</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: #0d1117;
+            color: #c9d1d9;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #30363d;
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+        }
+        h1 { font-size: 1.5rem; color: #58a6ff; }
+        nav a { color: #58a6ff; text-decoration: none; margin-left: 12px; }
+        nav a:hover { text-decoration: underline; }
+        .flash {
+            background: #1f2a36;
+            border-left: 4px solid #58a6ff;
+            padding: 8px 12px;
+            margin-bottom: 16px;
+        }
+        .flash.danger { border-color: #f85149; }
+        .flash.success { border-color: #3fb950; }
+        form {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 24px;
+        }
+        label { display: block; margin-bottom: 4px; color: #8b949e; }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 16px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        textarea { min-height: 100px; }
+        input[type="submit"] {
+            background: #238636;
+            border: none;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            width: auto;
+            padding: 8px 24px;
+        }
+        input[type="submit"]:hover { background: #2ea043; }
+        .btn-back {
+            color: #58a6ff;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+        .btn-back:hover { text-decoration: underline; }
+        .helper { font-size: 0.8rem; color: #8b949e; margin-top: -12px; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><a href="{{ url_for('feed') }}" style="color: #58a6ff; text-decoration:none;">🎬 SceneShare</a></h1>
+        <nav>
+            <span>{{ session.display_name }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <a href="{{ url_for('feed') }}" class="btn-back">← Back to feed</a>
+
+    <form method="POST">
+        <label for="movie_title">Movie Title *</label>
+        <input type="text" id="movie_title" name="movie_title" required placeholder="e.g. The Shawshank Redemption">
+
+        <label for="scene_description">Scene Description</label>
+        <input type="text" id="scene_description" name="scene_description" placeholder="e.g. Andy plays opera over the prison loudspeakers">
+
+        <label for="scene_timestamp">Scene Timestamp (optional)</label>
+        <input type="text" id="scene_timestamp" name="scene_timestamp" placeholder="HH:MM:SS — e.g. 01:23:45">
+        <div class="helper">Other formats like "45min" or "Act 2" also work.</div>
+
+        <label for="content">Why does this scene hit? *</label>
+        <textarea id="content" name="content" required placeholder="Describe the moment, the emotion, the cinematography..."></textarea>
+
+        <input type="submit" value="Share Scene">
+    </form>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login – SceneShare</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: #0d1117;
+            color: #c9d1d9;
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        h1 { color: #58a6ff; margin-bottom: 24px; }
+        form {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 24px;
+            text-align: left;
+        }
+        label { display: block; margin-bottom: 4px; color: #8b949e; }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 16px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        input[type="submit"] {
+            background: #238636;
+            border: none;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        input[type="submit"]:hover { background: #2ea043; }
+        .flash {
+            background: #1f2a36;
+            border-left: 4px solid #58a6ff;
+            padding: 8px 12px;
+            margin-bottom: 16px;
+        }
+        .flash.danger { border-color: #f85149; }
+        .flash.success { border-color: #3fb950; }
+        a { color: #58a6ff; }
+    </style>
+</head>
+<body>
+    <h1>🎬 SceneShare</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    <form method="POST">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+        <input type="submit" value="Log In">
+    </form>
+    <p style="margin-top: 16px;">Don't have an account? <a href="{{ url_for('signup') }}">Sign up</a></p>
+</body>
+</html>
